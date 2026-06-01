@@ -1,0 +1,41 @@
+version: '3.8'
+
+networks:
+  fridge-network:
+    driver: bridge
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - ollama_storage:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - fridge-network
+
+  backend:
+    build: ./backend
+    container_name: fridge_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    networks:
+      - fridge-network
+    depends_on:
+      - ollama
+
+  frontend:
+    build: ./frontend
+    container_name: fridge_frontend
+    ports:
+      - "5173:80"
+    networks:
+      - fridge-network
+    depends_on:
+      - backend
+
+volumes:
+  ollama_storage:
